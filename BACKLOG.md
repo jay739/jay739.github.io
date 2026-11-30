@@ -18,6 +18,16 @@ Work on the apps.jay739.dev hub that is understood well enough to start without 
 - **Why:** `@latest` means whatever version npm serves today runs on apps.jay739.dev. A breaking major release silently blanks the page, and a compromised publish would run someone else's script on my domain. Skip this item if B-1 removes the page.
 - **Done when:** both tags name an exact version with an `integrity` hash and `crossorigin="anonymous"`, or the files are vendored into `timeline/`, and the page still renders and responds to clicks.
 
+## B-14: Keep the tile versions updating when the hub goes quiet
+
+- **Status:** open
+- **Size:** S for option B, M for option A
+- **Touches:** `.github/workflows/pages.yml` (its `schedule` trigger) and the "Versions on the tiles" section of `README.md`. Option A also adds a step and a token secret to the release workflow in each of `omnifin`, `Omnifin-Windows`, `sitrep`, `cadence`, `sitediff`, `openhaze` and `claude-pop-quiz`; option B adds a cron entry and a stored token on the VPS.
+- **Why:** the tile versions only pick up new releases because `pages.yml` runs on a schedule, and GitHub disables scheduled workflows in a public repo after 60 days with no repository activity. A deploy never commits, so a quiet stretch with no hub changes ends the updates. The last commit to `main` was on 2026-11-30, so with no other change the schedule stops around 2027-01-29. GitHub emails a warning first and `gh workflow enable pages.yml` turns it back on, but nothing on the site shows the versions have stopped moving. GitHub's docs do not say whether disabling also stops a workflow's push and manual triggers, so either fix should leave `pages.yml` with no `schedule` trigger at all, and then it has nothing to be disabled for. Two ways, not yet chosen:
+  - **A. Deploy when an app publishes a release.** Add a `repository_dispatch` trigger to `pages.yml`, and give each app repo's release workflow a final step that sends that event. Releases then show within minutes rather than hours. Risks: a release created with `GITHUB_TOKEN` does not start other workflows, so the step must sit in the workflow that publishes the release, not in a separate `on: release` workflow, and a release published by hand needs `gh workflow run pages.yml` instead. The event needs a personal access token stored as a secret in all seven repos, so it expires and has to be renewed in seven places; check the dispatch API docs for the permission it needs before creating it.
+  - **B. Run the deploy from the homelab.** Replace the schedule with a cron job on the VPS that runs `gh workflow run pages.yml` every 6 hours. One token in one place and nothing to change in the app repos, but the updates stop whenever the VPS is down, and that token expires too.
+- **Done when:** `pages.yml` has no `schedule` trigger, a new release in one of the seven repos reaches the live hub with no commit here, and the README says what starts the deploy and how its token gets renewed.
+
 ## B-9: Carry the new look to the eight app pages
 
 - **Status:** open
