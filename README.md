@@ -33,7 +33,7 @@ To add an app, add a tile for it to `index.html`: its logo goes in `img/logos/`,
 
 ## Versions on the tiles
 
-A tile shows its version as `<span data-repo="jay739/<repo>">vX.Y.Z</span>`. The version typed there is only a fallback. Pages deploys from GitHub Actions rather than from the branch, and the Pages workflow replaces each marked version with that repo's latest release on the copy it deploys. It runs on every push and every 6 hours, so a new release reaches the hub within about 6 hours with no commit here. A repo whose release cannot be read keeps its typed version, and a `data-repo` marker in any other form fails the deploy.
+A tile shows its version as `<span data-repo="jay739/<repo>">vX.Y.Z</span>`. The version typed there is only a fallback. Pages deploys from GitHub Actions rather than from the branch, and the Pages workflow replaces each marked version with that repo's latest release on the copy it deploys. It runs on every push and is scheduled every 6 hours, but GitHub starts scheduled runs on a best-effort basis and in practice fires this one about twice a day, so a new release usually reaches the hub within about 12 hours with no commit here. To show one straight away, run the Pages workflow by hand with `gh workflow run pages.yml` or from the Actions tab. A repo whose release cannot be read keeps its typed version, and a `data-repo` marker in any other form fails the deploy.
 
 ## Checks
 
